@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prueba del maniquí</title>
+<style>body{font:16px system-ui;background:#202a3c;color:#fff;margin:2rem}main{display:flex;gap:2rem;flex-wrap:wrap}section{background:#32435d;border-radius:12px;padding:1rem;width:300px}figure{position:relative;margin:0;height:360px}img{position:absolute;bottom:0;left:10%;width:80%;image-rendering:pixelated}#idle img:nth-child(2){animation:idle 2s steps(1,end) infinite}#hit img:nth-child(2){opacity:0}#hit.active img:nth-child(2){animation:hit .35s steps(1,end)}@keyframes idle{0%,65%{opacity:0}66%,85%{opacity:1}86%,100%{opacity:0}}@keyframes hit{0%,35%{opacity:1}36%,100%{opacity:0}}button{font:inherit;padding:.6rem 1rem;cursor:pointer}</style></head>
+<body><h1>Prueba visual del maniquí</h1><p>Comparación de ritmo; las imágenes originales se conservan y esta vista no modifica Unity.</p><main>
+<section><h2>Reposo</h2><figure id="idle"><img src="maniqui_frame_00.png" alt="Maniquí en reposo"><img src="maniqui_frame_01.png" alt=""></figure></section>
+<section><h2>Golpe</h2><figure id="hit"><img src="maniqui_frame_00.png" alt="Maniquí de práctica"><img src="maniqui_frame_02.png" alt=""></figure><button id="play">Simular golpe</button></section>
+</main><script>const hit=document.getElementById('hit');document.getElementById('play').addEventListener('click',()=>{hit.classList.remove('active');void hit.offsetWidth;hit.classList.add('active')});</script></body></html>

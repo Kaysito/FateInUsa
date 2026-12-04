@@ -1,6 +1,7 @@
 using UnityEngine;
 
 [RequireComponent(typeof(Rigidbody2D), typeof(Collider2D), typeof(Animator))]
+[RequireComponent(typeof(PlayerActor2D))]
 public sealed class JosePlatformController : MonoBehaviour
 {
     [Header("Movement")]
@@ -23,6 +24,7 @@ public sealed class JosePlatformController : MonoBehaviour
     private bool jumpQueued;
     private bool jumpAvailable;
     private bool externalInputActive;
+    private bool inputEnabled = true;
 
     private void Awake()
     {
@@ -40,6 +42,13 @@ public sealed class JosePlatformController : MonoBehaviour
 
     private void Update()
     {
+        if (!inputEnabled)
+        {
+            horizontalInput = 0f;
+            RefreshGroundCheckPosition();
+            UpdateAnimator();
+            return;
+        }
         if (!externalInputActive)
             horizontalInput = Input.GetAxisRaw("Horizontal");
 
@@ -54,6 +63,11 @@ public sealed class JosePlatformController : MonoBehaviour
 
     private void FixedUpdate()
     {
+        if (!inputEnabled)
+        {
+            body.linearVelocity = new Vector2(0f, body.linearVelocity.y);
+            return;
+        }
         body.linearVelocity = new Vector2(horizontalInput * moveSpeed, body.linearVelocity.y);
         bool grounded = IsGrounded();
         if (grounded && body.linearVelocity.y <= 0.05f && !jumpQueued)
@@ -91,6 +105,12 @@ public sealed class JosePlatformController : MonoBehaviour
     {
         externalInputActive = true;
         horizontalInput = Mathf.Clamp(value, -1f, 1f);
+    }
+
+    public void SetInputEnabled(bool enabled)
+    {
+        inputEnabled = enabled;
+        if (!enabled) { horizontalInput = 0f; jumpQueued = false; }
     }
 
     public bool IsGrounded()

@@ -8,7 +8,7 @@ using UnityEngine.Tilemaps;
 public static class FatePreparedArtImporter
 {
     private const string Root = "Assets/_FateInUSA/Art/Prepared";
-    private const string TileFolder = "Assets/_FateInUSA/Tilemaps/PreparedTiles";
+    private const string TileFolder = "Assets/_FateInUSA/Generated/Environment/Tiles";
 
     [MenuItem("Fate in USA/Assets/Prepare Art Import Settings and Tiles")]
     public static void PrepareArt()
@@ -33,7 +33,8 @@ public static class FatePreparedArtImporter
             examined++;
 
             bool isTerrain = path.Contains("/TerrainTiles/");
-            int ppu = path.Contains("/Characters/") || path.Contains("/Weapons/") ? 128 : 64;
+            bool isCharacter = path.Contains("/Characters/");
+            int ppu = isCharacter || path.Contains("/Weapons/") ? 128 : 64;
 
             bool differs =
                 importer.textureType != TextureImporterType.Sprite ||
@@ -50,6 +51,9 @@ public static class FatePreparedArtImporter
             importer.textureType = TextureImporterType.Sprite;
             importer.spriteImportMode = SpriteImportMode.Single;
             importer.spritePixelsPerUnit = ppu;
+            // Unity 6 removed TextureImporter.spriteAlignment and spritePivot.
+            // Character frames remain individual sprites; their consistent visual
+            // placement is handled by the generated character prefab instead.
             importer.mipmapEnabled = false;
             importer.filterMode = FilterMode.Point;
             importer.textureCompression = TextureImporterCompression.Uncompressed;
@@ -59,8 +63,9 @@ public static class FatePreparedArtImporter
             changed++;
         }
 
-        EnsureFolder("Assets/_FateInUSA", "Tilemaps");
-        EnsureFolder("Assets/_FateInUSA/Tilemaps", "PreparedTiles");
+        EnsureFolder("Assets/_FateInUSA", "Generated");
+        EnsureFolder("Assets/_FateInUSA/Generated", "Environment");
+        EnsureFolder("Assets/_FateInUSA/Generated/Environment", "Tiles");
 
         int created = 0;
         int updated = 0;
@@ -76,18 +81,19 @@ public static class FatePreparedArtImporter
             string tilePath = TileFolder + "/" + assetName + ".asset";
             Tile tile = AssetDatabase.LoadAssetAtPath<Tile>(tilePath);
 
+            Tile.ColliderType colliderType = IsPhysicalTerrainTile(path) ? Tile.ColliderType.Grid : Tile.ColliderType.None;
             if (tile == null)
             {
                 tile = ScriptableObject.CreateInstance<Tile>();
                 tile.sprite = sprite;
-                tile.colliderType = Tile.ColliderType.None;
+                tile.colliderType = colliderType;
                 AssetDatabase.CreateAsset(tile, tilePath);
                 created++;
             }
-            else if (tile.sprite != sprite || tile.colliderType != Tile.ColliderType.None)
+            else if (tile.sprite != sprite || tile.colliderType != colliderType)
             {
                 tile.sprite = sprite;
-                tile.colliderType = Tile.ColliderType.None;
+                tile.colliderType = colliderType;
                 EditorUtility.SetDirty(tile);
                 updated++;
             }
@@ -99,7 +105,15 @@ public static class FatePreparedArtImporter
                   "; imports updated: " + changed +
                   "; terrain Tile assets created: " + created +
                   "; updated: " + updated +
-                  ". Source images were skipped and terrain colliders remain None.");
+                  ". Physical terrain tiles use Grid colliders; decorative tiles use None.");
+    }
+
+    private static bool IsPhysicalTerrainTile(string path)
+    {
+        string fileName = Path.GetFileNameWithoutExtension(path).ToLowerInvariant();
+        return !fileName.Contains("crack") &&
+               (fileName.Contains("road") || fileName.Contains("sidewalk") ||
+                fileName.Contains("concrete") || fileName.Contains("floor"));
     }
 
     private static void EnsureFolder(string parent, string child)

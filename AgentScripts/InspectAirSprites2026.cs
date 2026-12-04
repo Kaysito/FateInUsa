@@ -1,0 +1,2 @@
+using System;using UnityEngine;using UnityEditor;using UnityEditor.U2D.Sprites;
+public static class InspectAirSprites2026 {public static string Run(){var i=AssetImporter.GetAtPath("Assets/_FateInUSA/Art/Prepared/Characters/CarlosAir/Carlos_AirAttack_Sheet.png");var f=new SpriteDataProviderFactories();f.Init();var p=f.GetSpriteEditorDataProviderFromObject(i);p.InitSpriteEditorDataProvider();var r=p.GetSpriteRects();return string.Join("; ",Array.ConvertAll(r,x=>x.name+" "+x.rect));}}

@@ -1,0 +1,4 @@
+using System;using System.Threading.Tasks;using UnityEngine;
+public static class VerifyPunchTarget2026 {
+ public static async Task<string> Run(){var p=GameObject.Find("Carlos - controlable");var d=GameObject.Find("Maniqui");var motor=p.GetComponent<CharacterMotor2D>();while(!motor.IsGrounded)await Task.Delay(50);p.transform.position=new Vector3(d.transform.position.x-.8f,0,0);var scale=p.transform.localScale;scale.x=Mathf.Abs(scale.x);p.transform.localScale=scale;Physics2D.SyncTransforms();var target=d.GetComponent<ProloguePracticeDummy2026>();int hits=0;Action cb=()=>hits++;target.Hit+=cb;bool fired=p.GetComponent<PlayerAttack2D>().TryPrimaryAttack();await Task.Delay(120);target.Hit-=cb;return "fired="+fired+" targetHits="+hits+" baseRotation="+d.transform.Find("Base del saco").eulerAngles.z+" pose="+p.GetComponent<SpriteRenderer>().sprite.name;}
+}

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  // The API key is read only from OPENAI_API_KEY in the local environment.
+  // It is intentionally never stored in this repository.
+  "providers": {
+    "openai": {
+      "env": ["OPENAI_API_KEY"],
+      "settings": { "transport": "http" }
+    }
+  },
+
+  "default_agent": "build",
+
+  // Project safety: Unity is allowed for validation and asset generation.
+  // Scene and Build Settings changes always require an explicit approval.
+  "permissions": [
+    { "action": "external_directory", "resource": "*", "effect": "deny" },
+    { "action": "edit", "resource": "Assets/_FateInUSA/Scenes/*.unity", "effect": "ask" },
+    { "action": "edit", "resource": "ProjectSettings/EditorBuildSettings.asset", "effect": "ask" },
+    { "action": "shell", "resource": "*Unity*", "effect": "ask" },
+    { "action": "shell", "resource": "*unity*", "effect": "ask" },
+    { "action": "shell", "resource": "git push *", "effect": "deny" },
+    { "action": "shell", "resource": "git status *", "effect": "allow" },
+    { "action": "shell", "resource": "git diff *", "effect": "allow" },
+    { "action": "shell", "resource": "rg *", "effect": "allow" },
+    { "action": "shell", "resource": "Get-ChildItem *", "effect": "allow" },
+    { "action": "shell", "resource": "*", "effect": "ask" }
+  ]
+}

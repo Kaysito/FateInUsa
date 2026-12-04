@@ -1,0 +1,23 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 87779be4c3ee5454cbaa411dbcbf5964, type: 3}
+  m_Name: BaseballBat
+  m_EditorClassIdentifier: FateInUSA.Runtime::WeaponDefinition2D
+  weaponId: baseball_bat
+  displayName: Bate
+  description: "Bate encontrado durante la b\xFAsqueda."
+  sprite: {fileID: 21300000, guid: d1460a56ee5474346aec79f9639bdd26, type: 3}
+  damage: 2
+  range: 1.05
+  cooldown: 0.32
+  attackType: 0
+  lethal: 0

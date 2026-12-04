@@ -1,0 +1,71 @@
+using UnityEngine;
+using UnityEngine.UI;
+using TMPro;
+
+/// <summary>Presentation layer for the playable prologue; health follows the existing Health component.</summary>
+public sealed class ProloguePresentation2026 : MonoBehaviour
+{
+    [SerializeField] private Health health;
+    [SerializeField] private Sprite carlos, jose, ethan, carlosHurt, joseWorried, ethanAngry;
+    private UnityEngine.UI.Image fill, portrait;
+    private TMP_Text healthText, speaker, dialogue, prompt;
+    private GameObject portraitFrame;
+    private string lastDialogue;
+    private bool initialized;
+
+    public void Configure(Health value, Sprite c, Sprite j, Sprite e, Sprite ch, Sprite jw, Sprite ea)
+    { health=value; carlos=c; jose=j; ethan=e; carlosHurt=ch; joseWorried=jw; ethanAngry=ea; }
+
+    private void LateUpdate()
+    {
+        if (!initialized) { var root=GameObject.Find("Interfaz prologo"); if (!root) return; Setup(root); }
+        if (!dialogue) return;
+        if (lastDialogue != dialogue.text) { lastDialogue=dialogue.text; UpdatePortrait(lastDialogue); }
+        if (prompt) prompt.gameObject.SetActive(!dialogue.transform.parent.gameObject.activeSelf);
+    }
+    private void OnDestroy(){if(health)health.HealthChanged-=RefreshHealth;}
+    private static UnityEngine.UI.Image Box(string name, Transform parent, Vector2 min, Vector2 max, Vector2 lower, Vector2 upper, Color color)
+    {
+        var go=new GameObject(name,typeof(RectTransform),typeof(UnityEngine.UI.Image));go.transform.SetParent(parent,false);
+        var rt=go.GetComponent<RectTransform>();rt.anchorMin=min;rt.anchorMax=max;rt.offsetMin=lower;rt.offsetMax=upper;
+        var img=go.GetComponent<UnityEngine.UI.Image>();img.color=color;img.raycastTarget=false;return img;
+    }
+    private static TMP_Text Label(string name,Transform parent,Vector2 min,Vector2 max,Vector2 lower,Vector2 upper,float size)
+    {
+        var go=new GameObject(name,typeof(RectTransform),typeof(TextMeshProUGUI));go.transform.SetParent(parent,false);
+        var rt=go.GetComponent<RectTransform>();rt.anchorMin=min;rt.anchorMax=max;rt.offsetMin=lower;rt.offsetMax=upper;
+        var t=go.GetComponent<TextMeshProUGUI>();t.color=Color.white;t.fontSize=size;t.raycastTarget=false;return t;
+    }
+    private void Setup(GameObject root)
+    {
+        var canvas=root.GetComponent<Canvas>();canvas.overrideSorting=true;canvas.sortingOrder=1000;
+        var objective=GameObject.Find("Objetivo").GetComponent<TMP_Text>();var o=objective.rectTransform;o.anchorMin=o.anchorMax=new Vector2(1,1);o.pivot=new Vector2(1,1);o.anchoredPosition=new Vector2(-28,-25);o.sizeDelta=new Vector2(650,60);objective.alignment=TextAlignmentOptions.TopRight;
+        prompt=GameObject.Find("Interaccion").GetComponent<TMP_Text>();prompt.fontSize=22;
+        var panel=GameObject.Find("Fondo dialogo");if(!panel){foreach(Transform child in root.transform)if(child.name=="Fondo dialogo")panel=child.gameObject;}
+        if(!panel)return;
+        var frame=panel.GetComponent<UnityEngine.UI.Image>();frame.color=new Color(.88f,.82f,.70f,.97f);
+        var p=panel.GetComponent<RectTransform>();p.anchorMin=new Vector2(.06f,.09f);p.anchorMax=new Vector2(.94f,.31f);p.offsetMin=p.offsetMax=Vector2.zero;
+        dialogue=panel.GetComponentInChildren<TMP_Text>(true);var d=dialogue.rectTransform;d.anchorMin=Vector2.zero;d.anchorMax=Vector2.one;d.offsetMin=new Vector2(30,20);d.offsetMax=new Vector2(-350,-38);dialogue.fontSize=26;dialogue.color=new Color(.13f,.11f,.16f,1);dialogue.alignment=TextAlignmentOptions.MidlineLeft;
+        var border=Box("Marco retrato",panel.transform,new Vector2(1,0),new Vector2(1,0),new Vector2(-360,0),new Vector2(-10,360),Color.clear);portraitFrame=border.gameObject;
+        portrait=Box("Retrato",border.transform,Vector2.zero,Vector2.one,Vector2.zero,Vector2.zero,Color.white);portrait.preserveAspect=true;
+        speaker=Label("Personaje",panel.transform,new Vector2(0,1),new Vector2(1,1),new Vector2(30,-34),new Vector2(-350,-6),21);speaker.color=new Color(.42f,.24f,.20f,1);
+        var bg=Box("Vida marco",root.transform,new Vector2(0,1),new Vector2(0,1),new Vector2(25,-70),new Vector2(255,-25),new Color(.08f,.07f,.1f,.95f));
+        Box("Vida borde",bg.transform,Vector2.zero,Vector2.one,new Vector2(3,3),new Vector2(-3,-3),new Color(.45f,.34f,.26f,1));
+        var track=Box("Vida fondo",bg.transform,Vector2.zero,Vector2.one,new Vector2(7,7),new Vector2(-7,-7),new Color(.18f,.10f,.12f,1));
+        fill=Box("Vida nivel",track.transform,Vector2.zero,Vector2.one,Vector2.zero,Vector2.zero,new Color(.78f,.20f,.20f,1));fill.sprite=Sprite.Create(Texture2D.whiteTexture,new Rect(0,0,Texture2D.whiteTexture.width,Texture2D.whiteTexture.height),new Vector2(.5f,.5f));fill.type=UnityEngine.UI.Image.Type.Filled;fill.fillMethod=UnityEngine.UI.Image.FillMethod.Horizontal;
+        healthText=Label("Vida texto",bg.transform,Vector2.zero,Vector2.one,new Vector2(8,3),new Vector2(-8,-3),20);healthText.alignment=TextAlignmentOptions.Center;
+        if(health){health.HealthChanged+=RefreshHealth;RefreshHealth(health);}initialized=true;UpdatePortrait(dialogue.text);
+    }
+    private void RefreshHealth(Health h){if(!fill||!h)return;fill.fillAmount=h.Maximum>0?(float)h.Current/h.Maximum:0;healthText.text="VIDA  "+h.Current+" / "+h.Maximum;}
+    private void UpdatePortrait(string text)
+    {
+        if(!portrait)return;string name="";Sprite chosen=null;
+        if(text.StartsWith("Carlos:")){name="CARLOS";chosen=text.Contains("verdad")&&carlosHurt?carlosHurt:carlos;}
+        else if(text.StartsWith("José:")){name="JOSÉ";chosen=text.Contains("Aguanta")&&joseWorried?joseWorried:jose;}
+        else if(text.StartsWith("Ethan Ward:")){name="ETHAN WARD";chosen=ethanAngry?ethanAngry:ethan;}
+        portraitFrame.SetActive(chosen);portrait.sprite=chosen;speaker.text=name;
+        var d=dialogue.rectTransform;d.offsetMin=new Vector2(30,20);d.offsetMax=new Vector2(chosen?-350:-30,-38);
+    }
+}
+
+

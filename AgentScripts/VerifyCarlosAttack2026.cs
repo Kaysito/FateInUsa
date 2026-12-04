@@ -1,0 +1,4 @@
+using System;using System.Collections.Generic;using System.Threading.Tasks;using UnityEngine;
+public static class VerifyCarlosAttack2026 {
+ public static async Task<string> Run(){var p=GameObject.Find("Carlos - controlable");if(!p)throw new Exception("Player missing");var a=p.GetComponent<Animator>();var motor=p.GetComponent<CharacterMotor2D>();var attack=p.GetComponent<PlayerAttack2D>();var renderer=p.GetComponent<SpriteRenderer>();if(!motor.IsGrounded)throw new Exception("Player not grounded");var list=new List<string>();bool fired=attack.TryPrimaryAttack();for(int i=0;i<14;i++){await Task.Delay(40);var st=a.GetCurrentAnimatorStateInfo(0);list.Add((st.IsName("Attack")?"attack":"other")+":"+(renderer.sprite?renderer.sprite.name:"none"));}return "fired="+fired+" frames="+string.Join(",",list);}
+}

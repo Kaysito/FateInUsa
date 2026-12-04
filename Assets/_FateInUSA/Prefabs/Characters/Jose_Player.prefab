@@ -45,6 +45,7 @@ GameObject:
   - component: {fileID: 2413870090839944587}
   - component: {fileID: 4430667749561272401}
   - component: {fileID: 3247521572417223605}
+  - component: {fileID: 1245716652889262731}
   m_Layer: 8
   m_Name: Jose_Player
   m_TagString: Player
@@ -243,3 +244,15 @@ MonoBehaviour:
   groundProbeDistance: 0.06
   minimumGroundNormalY: 0.65
   sensorRadius: 0.08
+--- !u!114 &1245716652889262731
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6837156172268358576}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3f322babe297d7348a2e0a472c0f06eb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: FateInUSA.Runtime::PlayerActor2D
